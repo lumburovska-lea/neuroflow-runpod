@@ -1,0 +1,89 @@
+03:24:49 device cuda NVIDIA H100 80GB HBM3
+03:26:29 downloaded 108 subjects; preprocessing
+03:26:31 bank: 108 subjects
+03:26:33 split: train 76 / held-out 32 subjects (subject-level, CDR-stratified)
+03:26:54 params: 29.9M, train subjects 76, budget 10.0 min
+03:26:55 step 0 frac 0.00 lr 3.00e-04 bridge=0.0447
+03:27:17 step 100 frac 0.04 lr 2.99e-04 bridge=0.0142
+03:27:39 step 200 frac 0.07 lr 2.96e-04 bridge=0.0042
+03:28:01 step 300 frac 0.11 lr 2.91e-04 bridge=0.0011
+03:28:23 step 400 frac 0.15 lr 2.84e-04 bridge=0.0003
+03:28:45 step 500 frac 0.18 lr 2.76e-04 bridge=0.0036
+03:29:07 step 600 frac 0.22 lr 2.65e-04 bridge=0.0106
+03:29:29 step 700 frac 0.26 lr 2.53e-04 bridge=0.0004
+03:29:51 step 800 frac 0.29 lr 2.40e-04 bridge=0.0014
+03:30:13 step 900 frac 0.33 lr 2.26e-04 bridge=0.0062
+03:30:35 step 1000 frac 0.37 lr 2.11e-04 bridge=0.0004
+03:30:57 step 1100 frac 0.40 lr 1.94e-04 bridge=0.0062
+03:31:19 step 1200 frac 0.44 lr 1.78e-04 bridge=0.0060
+03:31:41 step 1300 frac 0.48 lr 1.60e-04 bridge=0.0058
+03:32:03 step 1400 frac 0.51 lr 1.43e-04 bridge=0.0010
+03:32:25 step 1500 frac 0.55 lr 1.26e-04 bridge=0.0003
+03:32:47 step 1600 frac 0.59 lr 1.09e-04 bridge=0.0023
+03:33:09 step 1700 frac 0.62 lr 9.28e-05 bridge=0.0005
+03:33:31 step 1800 frac 0.66 lr 7.72e-05 bridge=0.0023
+03:33:53 step 1900 frac 0.70 lr 6.26e-05 bridge=0.0005
+03:34:15 step 2000 frac 0.73 lr 4.92e-05 bridge=0.0002
+03:34:37 step 2100 frac 0.77 lr 3.70e-05 bridge=0.0030 bio=0.0342 hinge=0.0000
+03:34:59 step 2200 frac 0.81 lr 2.63e-05 bridge=0.0004 bio=0.0128 hinge=0.0000
+03:35:21 step 2300 frac 0.85 lr 1.72e-05 bridge=0.0015 bio=0.0145 hinge=0.5545
+03:35:44 step 2400 frac 0.88 lr 1.00e-05 bridge=0.0004 bio=0.0096 hinge=0.0000
+03:36:06 step 2500 frac 0.92 lr 4.69e-06 bridge=0.0017 bio=0.0124 hinge=0.0000
+03:36:28 step 2600 frac 0.96 lr 1.34e-06 bridge=0.0023 bio=0.0098 hinge=0.0000
+03:36:51 step 2700 frac 0.99 lr 2.19e-08 bridge=0.0008 bio=0.0065 hinge=0.0000
+03:36:54 training done: 2715 steps
+03:39:11 identity floor: {
+ "n_pairs": 128,
+ "rois": {
+  "hippocampus": {
+   "identity_mae": 31.833056449890137,
+   "bridge_mae": 12.274574279785156,
+   "win_rate": 0.8515625,
+   "change_corr": 0.9096941529347109,
+   "true_change_pct": -0.6239917190636799,
+   "pred_change_pct": -0.30549288999840823
+  },
+  "ventricles": {
+   "identity_mae": 1956.2267761230469,
+   "bridge_mae": 642.4895935058594,
+   "win_rate": 0.8203125,
+   "change_corr": 0.9102257790577103,
+   "true_change_pct": 2.335670465472206,
+   "pred_change_pct": 2.1650802967377993
+  },
+  "whole_brain": {
+   "identity_mae": 16103.37109375,
+   "bridge_mae": 3063.04296875,
+   "win_rate": 0.859375,
+   "change_corr": 0.9744305710556415,
+   "true_change_pct": -1.3717365070607537,
+   "pred_change_pct": -1.393141366405542
+  }
+ },
+ "ssim": {
+  "identity": 0.978228219319135,
+  "bridge": 0.9927641106769443
+ }
+}
+03:40:06 dt response: {
+ "hippocampus": {
+  "direction_acc": 0.9545454545454546,
+  "monotonicity_rho": 0.9785714285714286,
+  "scaling_2x_pred": 3.4432414597847587,
+  "scaling_2x_true": 3.2151954847764443
+ },
+ "ventricles": {
+  "direction_acc": 1.0,
+  "monotonicity_rho": 1.0,
+  "scaling_2x_pred": 1.8519747888078328,
+  "scaling_2x_true": 2.345410132098328
+ },
+ "whole_brain": {
+  "direction_acc": 1.0,
+  "monotonicity_rho": 1.0,
+  "scaling_2x_pred": 1.9212673812618544,
+  "scaling_2x_true": 2.1133650063352523
+ }
+}
+03:40:10 cdr counterfactual: {"subject": "OAS1_0031_MR1", "dt_months": 36, "cdr": [0.0, 0.5, 1.0, 2.0], "pred_change_pct": {"hippocampus": [-0.0758063793182373, -6.455776691436768, -16.20584487915039, -5.089738368988037], "ventricles": [1.3639367818832397, 7.150431156158447, 12.45760440826416, 6.712244987487793], "whole_brain": [-1.0644816160202026, -3.908252000808716, -6.581265449523926, -3.692176580429077]}}
+03:40:18 DONE

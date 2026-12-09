@@ -80,7 +80,8 @@ def fetch(a):
     for f in ["log.txt", "metrics.json", "report.md", "progression.png", "dt_response.png"]:
         url = f"https://{a.pod}-8000.proxy.runpod.net/{f}"
         try:
-            urllib.request.urlretrieve(url, out / f)
+            req = urllib.request.Request(url, headers={"User-Agent": "curl/8"})
+            (out / f).write_bytes(urllib.request.urlopen(req).read())
             print("got", f)
         except Exception as e:  # noqa: BLE001
             print("missing", f, e)
