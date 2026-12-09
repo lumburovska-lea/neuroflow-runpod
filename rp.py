@@ -1,11 +1,16 @@
 """Tiny Runpod REST v2 client: launch the training/eval pod and fetch results.
 
-    python rp.py launch [--gpu "NVIDIA H100 80GB HBM3"] [--minutes 10]
+    python rp.py launch [--gpu "NVIDIA H100 80GB HBM3"] [--minutes 10] [--discs 1 2 3]
     python rp.py status POD_ID
     python rp.py fetch POD_ID          # downloads metrics/figures into results/
     python rp.py stop POD_ID           # terminate the pod
 
 Reads RUNPOD_API_KEY from the environment or from .env (never committed).
+Pure standard library: no pip install needed to launch.
+
+--discs  how much data: each OASIS-1 disc adds ~40 subjects (1..12 = all 416)
+--gpu    preferred GPU; if it is sold out, the next GPU in FALLBACK_GPUS is tried
+--minutes  GPU training budget
 """
 
 from __future__ import annotations
@@ -21,6 +26,13 @@ from pathlib import Path
 API = "https://api.runpod.io/v2"
 REPO = "https://github.com/lumburovska-lea/neuroflow-runpod"
 IMAGE = "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404"
+FALLBACK_GPUS = ["NVIDIA H100 80GB HBM3", "NVIDIA H200", "NVIDIA A100-SXM4-80GB",
+                 "NVIDIA A100 80GB PCIe", "NVIDIA L40S", "NVIDIA RTX A6000",
+                 "NVIDIA GeForce RTX 4090"]
+
+
+class ApiError(Exception):
+    pass
 
 
 def key():
@@ -44,7 +56,7 @@ def call(method, path, body=None):
             txt = r.read().decode()
             return json.loads(txt) if txt else {}
     except urllib.error.HTTPError as e:
-        sys.exit(f"{method} {path} -> {e.code}: {e.read().decode()}")
+        raise ApiError(f"{method} {path} -> {e.code}: {e.read().decode()}") from None
 
 
 def launch(a):
@@ -55,13 +67,23 @@ def launch(a):
         "python -u code/scripts/run_all.py --minutes {m} --discs {d} > out/stdout.txt 2>&1; "
         "sleep infinity"
     ).format(repo=REPO, m=a.minutes, d=" ".join(map(str, a.discs)))
-    body = {"name": "neuroflow-lite", "image": IMAGE, "cloud": a.cloud,
-            "gpu": {"id": a.gpu, "count": 1}, "disk": 50,
-            "ports": ["8000/http", "22/tcp"],
-            "args": f"bash -c '{start}'"}
-    pod = call("POST", "/pods", body)
-    pid = pod.get("id")
-    print(f"pod {pid} created ({a.gpu}); progress: https://{pid}-8000.proxy.runpod.net/log.txt")
+    gpus = [a.gpu] + [g for g in FALLBACK_GPUS if g != a.gpu]
+    pid = None
+    for gpu in gpus:
+        body = {"name": "neuroflow-lite", "image": IMAGE, "cloud": a.cloud,
+                "gpu": {"id": gpu, "count": 1}, "disk": 50,
+                "ports": ["8000/http", "22/tcp"],
+                "args": f"bash -c '{start}'"}
+        try:
+            pid = call("POST", "/pods", body).get("id")
+            break
+        except ApiError as e:
+            print(f"{gpu}: not available ({str(e)[:120]}), trying next")
+    if not pid:
+        sys.exit("no GPU available right now; retry in a few minutes")
+    print(f"pod {pid} created ({gpu})")
+    print(f"live log:  https://{pid}-8000.proxy.runpod.net/log.txt")
+    print(f"when DONE: python rp.py fetch {pid} && python rp.py stop {pid}")
     for _ in range(60):
         st = call("GET", f"/pods/{pid}").get("status")
         print("status:", st, flush=True)
@@ -92,7 +114,7 @@ def stop(a):
     print("terminated", a.pod)
 
 
-if __name__ == "__main__":
+def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("launch")
@@ -103,4 +125,11 @@ if __name__ == "__main__":
     for name in ("status", "fetch", "stop"):
         sp.add_parser(name).add_argument("pod")
     a = ap.parse_args()
-    {"launch": launch, "status": status, "fetch": fetch, "stop": stop}[a.cmd](a)
+    try:
+        {"launch": launch, "status": status, "fetch": fetch, "stop": stop}[a.cmd](a)
+    except ApiError as e:
+        sys.exit(str(e))
+
+
+if __name__ == "__main__":
+    main()

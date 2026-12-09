@@ -45,14 +45,25 @@ Full numbers: [`results/report.md`](results/report.md) · run log: [`results/log
 
 ## Run it
 
+You need only Python 3 and a Runpod API key. The launcher uses just the standard library, so there is nothing to install on your laptop.
+
 ```bash
 git clone https://github.com/lumburovska-lea/neuroflow-runpod && cd neuroflow-runpod
-pip install -r requirements.txt
 echo "RUNPOD_API_KEY=..." > .env      # gitignored, never committed
-python rp.py launch                   # prints pod id + live log URL
-python rp.py fetch <podId>            # results land in results/
-python rp.py stop <podId>
+python3 rp.py launch                  # prints pod id + live log URL (~16 min to DONE)
+python3 rp.py fetch <podId>           # results land in results/
+python3 rp.py stop <podId>
 ```
+
+**Change the experiment with one flag:**
+
+```bash
+python3 rp.py launch --discs 1 2 3 4 5 6 7 8 9 10 11 12   # all 416 OASIS subjects instead of 108
+python3 rp.py launch --minutes 30                          # bigger training budget
+python3 rp.py launch --gpu "NVIDIA GeForce RTX 4090"       # cheaper GPU; falls back automatically if sold out
+```
+
+Numbers vary slightly between runs because training is time-budgeted.
 
 ## What's in the code
 
